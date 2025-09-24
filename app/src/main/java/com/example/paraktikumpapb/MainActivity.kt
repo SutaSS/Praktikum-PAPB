@@ -40,9 +40,32 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ParaktikumPAPBTheme{
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfilePage()
+                var isFollowed by remember { mutableStateOf(false) }
+                val context = LocalContext.current
+                var count by remember { mutableStateOf(0) }
+                var clickCount by remember { mutableStateOf(0) }
+                val boxColor = when {
+                    clickCount == 0 -> Color.Gray
+                    clickCount % 2 == 1 -> Color.Red
+                    else -> Color.Green
                 }
+                PraktikumPertemuan3(
+                    isFollowed = isFollowed,
+                    context = context,
+                    count = count,
+                    onClickFollow = {isFollowed =! isFollowed
+                                        if (isFollowed) {
+                                            Toast.makeText(context, "Followed", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            Toast.makeText(context, "Unfollowed", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                    onClickPlus = {count++},
+                    onClickMinus = {count--},
+                    onClickCount = {clickCount++},
+                    clickCount = clickCount,
+                    boxColor = boxColor
+                    )
             }
         }
     }
