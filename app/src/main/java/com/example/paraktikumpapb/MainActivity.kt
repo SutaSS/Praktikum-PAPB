@@ -1,0 +1,117 @@
+package com.example.paraktikumpapb
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.paraktikumpapb.ui.theme.ParaktikumPAPBTheme
+
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            ParaktikumPAPBTheme{
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    ProfilePage()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Text(
+        text = "Hello $name!",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun ProfilePage(){
+    var isFollowed by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    Column (
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Image(
+            modifier = Modifier.fillMaxWidth(0.5f).background(Color.Magenta).padding(24.dp),
+            contentScale = ContentScale.Fit,
+            painter = painterResource(R.drawable.logo),
+            contentDescription = "foto profil"
+        )
+        Spacer(
+            modifier = Modifier.padding(16.dp)
+        )
+        Text(
+            text = "Andika Saktidana Hernadi"
+        )
+        Spacer(
+            modifier = Modifier.padding(4.dp)
+        )
+        Text(
+            text = "235150207111029"
+        )
+        Spacer(
+            modifier = Modifier.padding(4.dp)
+        )
+        Text(
+            text = if (!isFollowed) "Belom di follow" else "Mantap sudah difollow"
+        )
+        Spacer(
+            modifier = Modifier.padding(4.dp)
+        )
+        Button(
+            onClick = {
+                isFollowed = !isFollowed
+                if (isFollowed) {
+                    Toast.makeText(context, "Followed", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Unfollowed", Toast.LENGTH_SHORT).show()
+                }
+            }
+        ) {
+            Text(
+                text = if (isFollowed) "Unfollow" else "Follow"
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    ProfilePage()
+}
