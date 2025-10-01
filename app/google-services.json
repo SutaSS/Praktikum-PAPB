@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "260770269867",
+    "project_id": "paraktikumpapb",
+    "storage_bucket": "paraktikumpapb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:260770269867:android:a2b577e848500e01c585ee",
+        "android_client_info": {
+          "package_name": "com.example.paraktikumpapb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOUq6xU6uNmdYvkp1wNyPhtY2EOH9WfDk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

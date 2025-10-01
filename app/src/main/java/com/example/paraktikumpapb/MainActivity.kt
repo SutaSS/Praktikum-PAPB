@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,17 +12,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,41 +35,107 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.paraktikumpapb.ui.theme.ParaktikumPAPBTheme
+import com.example.paraktikumpapb.model.Note
+import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
 
 
 class MainActivity : ComponentActivity() {
+    val noteViewModel: NoteViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ParaktikumPAPBTheme{
-                var isFollowed by remember { mutableStateOf(false) }
-                val context = LocalContext.current
-                var count by remember { mutableStateOf(0) }
-                var clickCount by remember { mutableStateOf(0) }
-                val boxColor = when {
-                    clickCount == 0 -> Color.Gray
-                    clickCount % 2 == 1 -> Color.Red
-                    else -> Color.Green
+            NoteScreen(noteViewModel)
+//            ParaktikumPAPBTheme{
+//                var isFollowed by remember { mutableStateOf(false) }
+//                val context = LocalContext.current
+//                var count by remember { mutableStateOf(0) }
+//                var clickCount by remember { mutableStateOf(0) }
+//                val boxColor = when {
+//                    clickCount == 0 -> Color.Gray
+//                    clickCount % 2 == 1 -> Color.Red
+//                    else -> Color.Green
+//                }
+//                PraktikumPertemuan3(
+//                    isFollowed = isFollowed,
+//                    context = context,
+//                    count = count,
+//                    onClickFollow = {isFollowed =! isFollowed
+//                                        if (isFollowed) {
+//                                            Toast.makeText(context, "Followed", Toast.LENGTH_SHORT).show()
+//                                        } else {
+//                                            Toast.makeText(context, "Unfollowed", Toast.LENGTH_SHORT).show()
+//                                        }
+//                                    },
+//                    onClickPlus = {count++},
+//                    onClickMinus = {count--},
+//                    onClickCount = {clickCount++},
+//                    clickCount = clickCount,
+//                    boxColor = boxColor
+//                    )
+//            }
+        }
+        noteViewModel.fetchNotes()
+    }
+}
+
+//Bab 4 Firebas
+@Composable
+fun NoteScreen(noteViewModel: NoteViewModel) {
+    val notes by noteViewModel.notes.observeAsState(emptyList())
+    var title by remember { mutableStateOf("") }
+    var content by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.padding(16.dp)
+    ) {
+        Text(
+            text = "Catatan Orang Sigma",
+            style = MaterialTheme.typography.titleLarge
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it},
+            label = { Text("Judul") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = content,
+            onValueChange = { content = it},
+            label = { Text("Isi Catatan") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Button(
+            onClick = {
+                if (title.isNotBlank() && content.isNotBlank()) {
+                    noteViewModel.addNote(Note(title = title, content = content))
+                    title = ""
+                    content = ""
                 }
-                PraktikumPertemuan3(
-                    isFollowed = isFollowed,
-                    context = context,
-                    count = count,
-                    onClickFollow = {isFollowed =! isFollowed
-                                        if (isFollowed) {
-                                            Toast.makeText(context, "Followed", Toast.LENGTH_SHORT).show()
-                                        } else {
-                                            Toast.makeText(context, "Unfollowed", Toast.LENGTH_SHORT).show()
-                                        }
-                                    },
-                    onClickPlus = {count++},
-                    onClickMinus = {count--},
-                    onClickCount = {clickCount++},
-                    clickCount = clickCount,
-                    boxColor = boxColor
-                    )
+            }
+        ){
+            Text(text = "Tambah Catatan")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "Daftar Catatan",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        notes.forEach { note ->
+            Card(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(text = note.title, style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = note.content, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }
