@@ -9,11 +9,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -37,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.paraktikumpapb.model.Note
 import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
+import kotlin.getValue
 
 
 class MainActivity : ComponentActivity() {
@@ -85,9 +88,11 @@ fun NoteScreen(noteViewModel: NoteViewModel) {
     val notes by noteViewModel.notes.observeAsState(emptyList())
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
+    var editingNote by remember { mutableStateOf<Note?>(null) }
 
     Column(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 36.dp, bottom = 16.dp)
     ) {
         Text(
             text = "Catatan Orang Sigma",
@@ -109,17 +114,27 @@ fun NoteScreen(noteViewModel: NoteViewModel) {
             modifier = Modifier.fillMaxWidth()
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
         Button(
             onClick = {
                 if (title.isNotBlank() && content.isNotBlank()) {
-                    noteViewModel.addNote(Note(title = title, content = content))
+                    if (editingNote == null) {
+                        noteViewModel.addNote(Note(title = title, content = content))
+                    } else {
+                        noteViewModel.updateNote(
+                            editingNote!!.id!!,
+                             Note(title = title, content = content))
+                        editingNote = null
+                    }
                     title = ""
                     content = ""
                 }
             }
         ){
-            Text(text = "Tambah Catatan")
+            Text(text = if (editingNote == null) "Tambah" else "Ubah")
         }
+
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -131,11 +146,34 @@ fun NoteScreen(noteViewModel: NoteViewModel) {
 
         notes.forEach { note ->
             Card(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = note.title, style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = note.content, style = MaterialTheme.typography.bodyMedium)
+                Row(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = note.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(text = note.content, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    Row (
+                        modifier = Modifier.padding(8.dp)
+                        ) {
+                            Button(onClick = {
+                                noteViewModel.delete(note.id!!)
+                                }
+                            ) {
+                                Text(text = "Hapus")
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Button(onClick = {
+                                editingNote = note
+                                title = note.title
+                                content = note.content
+                                }
+                            ) {
+                                Text(text = "Ubah")
+                            }
+                    }
                 }
+
             }
         }
     }
@@ -206,5 +244,6 @@ fun ProfilePage(){
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    ProfilePage()
+    val dummyViewModel = NoteViewModel()
+    NoteScreen(dummyViewModel)
 }
