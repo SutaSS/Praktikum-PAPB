@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.paraktikumpapb.model.Note
-import com.example.paraktikumpapb.model.QuoteViewModel
+import com.example.paraktikumpapb.ui.viewModel.QuoteViewModel
 import com.example.paraktikumpapb.ui.screens.QuoteScreen
 import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
 import kotlin.getValue
