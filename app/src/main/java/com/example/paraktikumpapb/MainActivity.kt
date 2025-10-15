@@ -38,17 +38,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.paraktikumpapb.model.Note
+import com.example.paraktikumpapb.model.QuoteViewModel
+import com.example.paraktikumpapb.ui.screens.QuoteScreen
 import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
 import kotlin.getValue
 
 
 class MainActivity : ComponentActivity() {
-    val noteViewModel: NoteViewModel by viewModels()
+//    val noteViewModel: NoteViewModel by viewModels() Modul Firebase
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NoteScreen(noteViewModel)
+            QuoteScreen(viewModel = QuoteViewModel())
+//            NoteScreen(noteViewModel) Modul Firebase
+
 //            ParaktikumPAPBTheme{
 //                var isFollowed by remember { mutableStateOf(false) }
 //                val context = LocalContext.current
@@ -78,7 +82,7 @@ class MainActivity : ComponentActivity() {
 //                    )
 //            }
         }
-        noteViewModel.fetchNotes()
+//        noteViewModel.fetchNotes() Modul Firebase
     }
 }
 
