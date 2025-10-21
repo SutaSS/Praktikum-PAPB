@@ -37,7 +37,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.rememberNavController
 import com.example.paraktikumpapb.model.Note
+import com.example.paraktikumpapb.navigation.NavGraph
 import com.example.paraktikumpapb.ui.viewModel.QuoteViewModel
 import com.example.paraktikumpapb.ui.screens.QuoteScreen
 import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
@@ -45,14 +47,16 @@ import kotlin.getValue
 
 
 class MainActivity : ComponentActivity() {
-//    val noteViewModel: NoteViewModel by viewModels() Modul Firebase
+//    val noteViewModel: NoteViewModel by viewModels() Modul Firebase (4)
+//private val viewModel: QuoteViewModel by viewModels() Modul Kotlin Coroutine (5)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            QuoteScreen(viewModel = QuoteViewModel())
+            val navController = rememberNavController()
+            NavGraph(navController = navController)
+//            QuoteScreen(viewModel)
 //            NoteScreen(noteViewModel) Modul Firebase
-
 //            ParaktikumPAPBTheme{
 //                var isFollowed by remember { mutableStateOf(false) }
 //                val context = LocalContext.current
@@ -248,6 +252,6 @@ fun ProfilePage(){
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    val dummyViewModel = NoteViewModel()
-    NoteScreen(dummyViewModel)
+//    val dummyViewModel = NoteViewModel()
+//    NoteScreen(dummyViewModel)
 }
