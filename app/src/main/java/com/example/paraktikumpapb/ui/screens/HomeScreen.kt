@@ -31,5 +31,11 @@ fun HomeScreen(navController: NavHostController) {
         }) {
             Text("Go to Profile")
         }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = {
+            navController.navigate("unknown")
+        }) {
+            Text("Go to Profile")
+        }
     }
 }

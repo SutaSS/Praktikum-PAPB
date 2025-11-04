@@ -19,18 +19,18 @@ object Destinations {
 fun NavGraph(navController: NavHostController) {
     NavHost(navController = navController, startDestination =
         Destinations.HOME) {
+        composable(Destinations.PROFILE) {
+            ProfileScreen(navController)
+        }
         composable(Destinations.HOME) {
             HomeScreen(navController)
         }
         composable(
-            route = Destinations.DETAIL,
-            arguments = listOf(navArgument("message") { type =
-                NavType.StringType })
+                route = Destinations.DETAIL,
+                arguments = listOf(navArgument("message") { type =
+                    NavType.StringType })
         ) { backStackEntry ->
             DetailScreen(backStackEntry.arguments?.getString("message"))
-        }
-        composable(Destinations.PROFILE) {
-            ProfileScreen(navController)
         }
     }
 }
