@@ -58,11 +58,23 @@ import com.example.paraktikumpapb.ui.viewModel.LocationViewModel
 import com.example.paraktikumpapb.ui.viewModel.NoteViewModel
 import com.google.android.gms.location.FusedLocationProviderClient
 import android.Manifest
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
 import com.google.android.gms.location.LocationServices
 import kotlin.getValue
+import com.example.paraktikumpapb.DAO.TaskDatabase
+import com.example.paraktikumpapb.repository.TaskRepository
+import com.example.paraktikumpapb.ui.screens.Task.TaskScreen
+import com.example.paraktikumpapb.ui.theme.ParaktikumPAPBTheme
+import com.example.paraktikumpapb.ui.viewModel.TaskViewModelFactory
+import com.example.paraktikumpapb.ui.viewModel.TaskViewModel
 
 
 class MainActivity : ComponentActivity() {
+    private val database by lazy { TaskDatabase.getDatabase(application) }
+    private val repository by lazy { TaskRepository(database.taskDao()) }
+    private val viewModelFactory by lazy { TaskViewModelFactory(repository) }
+    private val viewModel: TaskViewModel by viewModels { viewModelFactory }
 //    val noteViewModel: NoteViewModel by viewModels() Modul Firebase (4)
 //private val viewModel: QuoteViewModel by viewModels() Modul Kotlin Coroutine (5)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,7 +82,27 @@ class MainActivity : ComponentActivity() {
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
     enableEdgeToEdge()
         setContent {
-            LocationApp(fusedLocationClient)
+            ParaktikumPAPBTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+// Ambil data Flow dan konversi menjadi Compose State
+                    val tasks = viewModel.allTasks.collectAsState(initial = emptyList()).value
+                    TaskScreen(
+                        tasks = tasks,
+                        onAddTask = { title -> viewModel.addNewTask(title) },
+                        onUpdateTask = { task, completed ->
+                            viewModel.updateTaskStatus(task, completed)
+                        },
+                        onDeleteTask = { task -> viewModel.deleteTask(task) },
+                        onEditTitle = { task, newTitle -> viewModel.updateTaskTitle(task, newTitle)}
+                    )
+                }
+            }
+
+
+//            LocationApp(fusedLocationClient) Modul Location (8)
 
 //            val navController = rememberNavController() Modul (6)
 //            NavGraph(navController = navController)
